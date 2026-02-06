@@ -1,0 +1,33 @@
+.data-brasil {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.data-select {
+  padding: 10px 12px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  min-width: 0;
+}
+
+.data-select.dia {
+  width: 64px;
+}
+
+.data-select.mes {
+  width: 120px;
+}
+
+.data-select.ano {
+  width: 80px;
+}
+
+.data-sep {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}

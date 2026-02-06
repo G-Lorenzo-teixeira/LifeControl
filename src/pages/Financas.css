@@ -1,0 +1,229 @@
+.financas {
+  max-width: 1100px;
+}
+
+.saldo-section {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.saldo-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 20px 28px;
+}
+
+.saldo-card h3 {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 4px;
+}
+
+.saldo-valor {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.saldo-valor.positivo {
+  color: var(--color-success);
+}
+
+.saldo-valor.negativo {
+  color: var(--color-danger);
+}
+
+.saldo-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.saldo-form input {
+  width: 140px;
+  padding: 10px 14px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+.saldo-form button {
+  padding: 10px 18px;
+  background: var(--color-accent-red);
+  color: white;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.actions-bar {
+  margin-bottom: 24px;
+}
+
+.btn-primary {
+  padding: 12px 24px;
+  background: var(--color-accent-red);
+  color: white;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background: #c42210;
+}
+
+.form-transacao {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 32px;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.form-row:last-child {
+  margin-bottom: 0;
+}
+
+.form-transacao input,
+.form-transacao select {
+  flex: 1;
+  padding: 12px 16px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+.form-transacao input:focus,
+.form-transacao select:focus {
+  outline: none;
+  border-color: var(--color-accent-red);
+}
+
+.charts-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.chart-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.chart-card h3 {
+  font-size: 1rem;
+  margin-bottom: 16px;
+  color: var(--color-text-muted);
+}
+
+.chart-empty {
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+
+.lista-transacoes h3 {
+  font-size: 1rem;
+  margin-bottom: 16px;
+  color: var(--color-text-muted);
+}
+
+.empty-state {
+  color: var(--color-text-muted);
+  padding: 40px;
+  text-align: center;
+  background: var(--color-bg-card);
+  border-radius: var(--radius);
+  border: 1px dashed var(--color-border);
+}
+
+.transacoes-list {
+  list-style: none;
+}
+
+.transacao-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  transition: border-color 0.2s;
+}
+
+.transacao-item:hover {
+  border-color: var(--color-accent-red);
+}
+
+.transacao-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.transacao-desc {
+  font-weight: 500;
+}
+
+.transacao-cat {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.transacao-data {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.transacao-valor {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.valor-entrada {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.valor-saida {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.btn-excluir {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 1.2rem;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.btn-excluir:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--color-danger);
+}

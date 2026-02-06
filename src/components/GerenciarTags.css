@@ -1,0 +1,114 @@
+.gerenciar-tags {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.gerenciar-tags h3 {
+  font-size: 1rem;
+  color: var(--color-text-muted);
+  margin-bottom: 8px;
+}
+
+.tags-desc {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 16px;
+}
+
+.tags-nova {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tags-nova input {
+  flex: 1;
+  padding: 10px 14px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+
+.btn-add-tag {
+  padding: 10px 18px;
+  background: var(--color-accent-red);
+  color: white;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.btn-add-tag:hover {
+  background: #c42210;
+}
+
+.tags-lista {
+  list-style: none;
+}
+
+.tag-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+}
+
+.tag-item input {
+  flex: 1;
+  padding: 8px 12px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+
+.tag-nome {
+  flex: 1;
+  font-weight: 500;
+}
+
+.btn-editar,
+.btn-salvar-tag,
+.btn-cancelar,
+.btn-excluir-tag {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  border-radius: 4px;
+}
+
+.btn-editar {
+  color: var(--color-accent-cyan);
+}
+
+.btn-editar:hover {
+  background: rgba(0, 217, 255, 0.1);
+}
+
+.btn-salvar-tag {
+  background: var(--color-success);
+  color: white;
+  font-weight: 600;
+}
+
+.btn-cancelar {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.btn-excluir-tag {
+  color: var(--color-text-muted);
+  font-size: 1.2rem;
+  padding: 4px 10px;
+}
+
+.btn-excluir-tag:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--color-danger);
+}
