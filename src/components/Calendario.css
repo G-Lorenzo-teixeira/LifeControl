@@ -2,8 +2,11 @@
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 20px;
+  padding: 16px;
   margin-bottom: 24px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .calendario-header {
@@ -52,24 +55,30 @@
 
 .calendario-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
 }
 
 .dia-celula {
-  aspect-ratio: 1;
+  min-height: 70px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: flex-start;
   background: var(--color-bg-dark);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 4px;
   color: var(--color-text);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   cursor: pointer;
   transition: all 0.2s;
   position: relative;
+  padding: 4px;
+  text-align: left;
+}
+
+.dia-celula.com-eventos {
+  min-height: 85px;
 }
 
 .dia-celula:hover:not(.vazio) {
@@ -93,7 +102,53 @@
 }
 
 .dia-numero {
-  display: block;
+  flex-shrink: 0;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.dia-eventos {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dia-evento {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 0.6rem;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 4px 6px;
+  border: 1px dashed;
+  border-radius: 4px;
+}
+
+.ev-recorrente {
+  flex-shrink: 0;
+  color: var(--color-accent-cyan);
+  font-size: 0.65rem;
+}
+
+.ev-texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.dia-evento-mais {
+  font-size: 0.65rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  padding: 4px 6px;
+  border: 1px dashed;
+  border-radius: 4px;
 }
 
 .dia-badge {
@@ -112,4 +167,43 @@
 .dia-badge.todas-feitas {
   background: var(--color-success);
   color: white;
+}
+
+/* Responsivo */
+@media (min-width: 480px) {
+  .dia-evento {
+    font-size: 0.65rem;
+  }
+}
+
+@media (min-width: 600px) {
+  .dia-celula {
+    min-height: 85px;
+  }
+
+  .dia-celula.com-eventos {
+    min-height: 100px;
+  }
+
+  .calendario-grid {
+    gap: 4px;
+  }
+
+  .dia-evento {
+    font-size: 0.7rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .calendario {
+    padding: 20px;
+  }
+
+  .dia-celula {
+    min-height: 95px;
+  }
+
+  .dia-celula.com-eventos {
+    min-height: 110px;
+  }
 }

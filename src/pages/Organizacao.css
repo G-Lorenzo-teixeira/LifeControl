@@ -1,5 +1,293 @@
 .organizacao {
-  max-width: 900px;
+  max-width: 100%;
+  width: 100%;
+}
+
+.organizacao-loading {
+  padding: 40px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* Barra de storage (arquivo / navegador) */
+.storage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.storage-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.storage-icon {
+  font-size: 1.1rem;
+}
+
+.storage-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.storage-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-storage {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  background: var(--color-accent-red);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.btn-storage:hover {
+  background: #c42210;
+}
+
+.btn-storage.secundario {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.btn-storage.secundario:hover {
+  border-color: var(--color-accent-red);
+  color: var(--color-accent-red);
+}
+
+.storage-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  color: var(--color-danger);
+  font-size: 0.9rem;
+}
+
+.btn-dismiss {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+/* Metas do mês - resumo */
+.metas-mes-resumo {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.resumo-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resumo-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.resumo-valor {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-accent-yellow);
+}
+
+.resumo-valor.concluido {
+  color: var(--color-success);
+}
+
+/* Filtros da lista */
+.lista-filtros {
+  margin: 20px 0 16px;
+}
+
+.filtros-label {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-right: 12px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.filtros-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filtro-btn {
+  padding: 8px 16px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.filtro-btn:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+
+.filtro-btn.active {
+  background: rgba(219, 40, 19, 0.15);
+  border-color: var(--color-accent-red);
+  color: var(--color-accent-red);
+}
+
+/* Lista do calendário */
+.lista-calendario {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.lista-vazia {
+  text-align: center;
+  padding: 32px;
+}
+
+.lista-vazia p {
+  margin-bottom: 16px;
+  color: var(--color-text-muted);
+}
+
+.lista-calendario ul {
+  list-style: none;
+}
+
+.lista-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.lista-item.concluida {
+  opacity: 0.7;
+}
+
+.lista-item.concluida .lista-item-titulo {
+  text-decoration: line-through;
+}
+
+.lista-item-data {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  min-width: 44px;
+}
+
+.lista-item-titulo {
+  flex: 1;
+  font-weight: 500;
+}
+
+.lista-item-status {
+  font-size: 1rem;
+  color: var(--color-success);
+}
+
+.lista-item.concluida .lista-item-status {
+  color: var(--color-success);
+}
+
+.lista-item:not(.concluida) .lista-item-status {
+  color: var(--color-text-muted);
+}
+
+.lista-item-tags {
+  display: flex;
+  gap: 6px;
+}
+
+.lista-item-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-feita-sm {
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  background: var(--color-success);
+  color: white;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.btn-feita-sm:hover {
+  background: #1ea34f;
+}
+
+/* Organização - preview */
+.organizacao-preview h3 {
+  font-size: 1rem;
+  color: var(--color-text-muted);
+  margin-bottom: 12px;
+}
+
+.calendario-preview .calendario {
+  margin-bottom: 16px;
+}
+
+.organizacao-subtabs {
+  display: flex;
+  gap: 8px;
+  margin: 24px 0 16px;
+}
+
+.subtab {
+  padding: 10px 20px;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.subtab:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+
+.subtab.active {
+  background: rgba(219, 40, 19, 0.15);
+  border-color: var(--color-accent-red);
+  color: var(--color-accent-red);
 }
 
 .today-summary {
@@ -354,6 +642,67 @@
 
 .rotina-tags {
   margin-top: 4px;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group .form-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.form-group select,
+.form-group input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+
+.select-multiplo {
+  min-height: 100px;
+  padding: 8px;
+}
+
+.select-multiplo option {
+  padding: 6px 10px;
+}
+
+.rotina-lista h3 {
+  font-size: 1rem;
+  color: var(--color-text-muted);
+  margin-bottom: 12px;
+}
+
+.rotina-lista-itens {
+  list-style: none;
+}
+
+.rotina-lista-itens .rotina-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rotina-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rotina-periodo-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  background: rgba(219, 40, 19, 0.2);
+  color: var(--color-accent-red);
+  border-radius: 4px;
+  margin-left: 8px;
+  font-weight: 500;
 }
 
 .btn-excluir-sm {

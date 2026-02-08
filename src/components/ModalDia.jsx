@@ -38,10 +38,10 @@ export default function ModalDia({
               <p className="mensagem-vazio-sub">Adicione uma tarefa ou um item da rotina para este dia.</p>
               <div className="modal-atalhos">
                 <button type="button" className="btn-atalho" onClick={onAdicionarTarefa}>
-                  + Adicionar Tarefa
+                  Cadastrar Tarefa
                 </button>
                 <button type="button" className="btn-atalho" onClick={onAdicionarRotina}>
-                  + Adicionar na Rotina
+                  Cadastrar na Rotina
                 </button>
               </div>
             </div>
@@ -106,10 +106,10 @@ export default function ModalDia({
               )}
               <div className="modal-atalhos footer">
                 <button type="button" className="btn-atalho secundario" onClick={onAdicionarTarefa}>
-                  + Tarefa
+                  Cadastrar Tarefa
                 </button>
                 <button type="button" className="btn-atalho secundario" onClick={onAdicionarRotina}>
-                  + Rotina
+                  Cadastrar Rotina
                 </button>
               </div>
             </>
