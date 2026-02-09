@@ -1,4 +1,4 @@
-# ControleLifeQa (LifeControl)
+# Organo
 
 Sistema pessoal para organização do dia a dia, controle financeiro e cumprimento de metas.
 

@@ -1,0 +1,227 @@
+.painel-atalho-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.painel-atalho {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  min-width: 320px;
+  max-width: 420px;
+  width: 100%;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.painel-atalho-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.painel-atalho-acoes-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.painel-atalho-dia {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.painel-atalho-botoes-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-expandir {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-expandir:hover {
+  border-color: var(--color-accent-red);
+  color: var(--color-accent-red);
+}
+
+.btn-descartar {
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.btn-descartar:hover {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.painel-form-datetime {
+  flex-wrap: wrap;
+}
+
+.painel-form-group .icon-datetime {
+  margin-right: 4px;
+}
+
+.painel-form-toggles {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-toggle-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  background: none;
+  border: none;
+  color: var(--color-accent-red);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.btn-toggle-link:hover {
+  text-decoration: underline;
+}
+
+.btn-toggle-link.active {
+  font-weight: 600;
+}
+
+.toggle-dia-inteiro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.dias-semana-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dia-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.dia-checkbox:hover {
+  border-color: var(--color-accent-red);
+  color: var(--color-text);
+}
+
+.dia-checkbox input {
+  width: auto;
+  margin: 0;
+}
+
+.dia-checkbox:has(input:checked) {
+  background: rgba(219, 40, 19, 0.15);
+  border-color: var(--color-accent-red);
+  color: var(--color-accent-red);
+}
+
+.painel-atalho-body {
+  padding: 20px;
+}
+
+.painel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.painel-form input[type="text"],
+.painel-form input[type="date"] {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+.painel-form input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.painel-form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.painel-form-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.painel-form-group label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.painel-form .select-multiplo {
+  min-height: 60px;
+  padding: 6px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 0.85rem;
+}
+
+.btn-salvar {
+  padding: 12px 20px;
+  background: var(--color-accent-red);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.btn-salvar:hover {
+  filter: brightness(1.1);
+}

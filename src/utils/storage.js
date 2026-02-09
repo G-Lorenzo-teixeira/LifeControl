@@ -99,10 +99,25 @@ export function normalizeOrganizacao(data) {
   data.metas = (data.metas || []).map(m => ensureItemMetadata({
     ...m,
     tagIds: m.tagIds || [],
-    hora: m.hora || ''
+    hora: m.hora || m.horaInicio || '',
+    horaInicio: m.horaInicio || m.hora || '',
+    horaFim: m.horaFim || '',
+    diaInteiro: m.diaInteiro || false
   }, oid))
   data.rotina = (data.rotina || []).map(r => {
-    const base = { ...r, tagIds: r.tagIds || [], titulo: r.titulo ?? r.materia ?? '', hora: r.hora || '' }
+    const dataInicio = r.dataInicio || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : null)
+    const base = {
+      ...r,
+      tagIds: r.tagIds || [],
+      titulo: r.titulo ?? r.materia ?? '',
+      hora: r.hora || r.horaInicio || '',
+      horaInicio: r.horaInicio || r.hora || '',
+      horaFim: r.horaFim || '',
+      diaInteiro: r.diaInteiro || false,
+      dataInicio: dataInicio || null,
+      excluirEmDatas: r.excluirEmDatas || [],
+      excluidaAPartirDe: r.excluidaAPartirDe || null
+    }
     if (!base.periodicidade) {
       base.periodicidade = 'semanal'
       base.diasSemana = r.diaSemana !== undefined ? [r.diaSemana] : []

@@ -3,7 +3,7 @@ import { ptBR } from 'date-fns/locale'
 import { COR_SEM_TAG } from '../utils/storage'
 import './Calendario.css'
 
-export default function Calendario({ mesAtual, onMudarMes, diaSelecionado, onSelecionarDia, contagemPorDia, eventosPorDia = {} }) {
+export default function Calendario({ mesAtual, onMudarMes, diaSelecionado, onCliqueDia, onDuploCliqueDia, onCliqueEvento, contagemPorDia, eventosPorDia = {} }) {
   const inicioMes = startOfMonth(mesAtual)
   const fimMes = endOfMonth(mesAtual)
   const dias = eachDayOfInterval({ start: inicioMes, end: fimMes })
@@ -36,25 +36,29 @@ export default function Calendario({ mesAtual, onMudarMes, diaSelecionado, onSel
               key={dataStr}
               type="button"
               className={`dia-celula ${isToday(dia) ? 'hoje' : ''} ${selecionado ? 'selecionado' : ''} ${eventos.length > 0 ? 'com-eventos' : ''}`}
-              onClick={() => onSelecionarDia(dia)}
+              onClick={() => onCliqueDia(dia)}
+              onDoubleClick={(e) => { e.preventDefault(); onDuploCliqueDia?.(dia) }}
             >
               <span className="dia-numero">{format(dia, 'd')}</span>
               {eventos.length > 0 ? (
                 <div className="dia-eventos">
-                  {eventos.slice(0, 3).map((ev, i) => (
+                  {eventos.slice(0, 3).map((ev, i) => {
+                    const concluida = ev.tipo === 'meta' && ev.item?.concluida
+                    return (
                     <div
                       key={i}
-                      className="dia-evento"
+                      className={`dia-evento ${concluida ? 'concluida' : ''}`}
                       title={ev.texto}
                       style={{
                         borderColor: ev.cor || COR_SEM_TAG,
                         backgroundColor: (ev.cor || COR_SEM_TAG) + '20'
                       }}
+                      onClick={(e) => { e.stopPropagation(); onCliqueEvento?.({ ...ev, dataDia: dataStr }) }}
                     >
                       {ev.recorrente && <span className="ev-recorrente" title="Recorrente">↻</span>}
                       <span className="ev-texto">{ev.hora ? `${ev.hora} ` : ''}{ev.texto}</span>
                     </div>
-                  ))}
+                  )})}
                   {eventos.length > 3 && (
                     <div className="dia-evento dia-evento-mais" style={{ borderColor: COR_SEM_TAG, backgroundColor: COR_SEM_TAG + '20' }}>
                       +{eventos.length - 3} mais

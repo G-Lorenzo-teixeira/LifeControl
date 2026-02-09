@@ -391,6 +391,80 @@
   flex-shrink: 0;
 }
 
+.form-datetime-row {
+  flex-wrap: wrap;
+}
+
+.form-toggles-row {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-toggle-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  background: none;
+  border: none;
+  color: var(--color-accent-red);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.btn-toggle-link:hover {
+  text-decoration: underline;
+}
+
+.btn-toggle-link.active {
+  font-weight: 600;
+}
+
+.toggle-dia-inteiro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.dias-semana-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dia-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.dia-checkbox:hover {
+  border-color: var(--color-accent-red);
+  color: var(--color-text);
+}
+
+.dia-checkbox input {
+  width: auto;
+  margin: 0;
+}
+
+.dia-checkbox:has(input:checked) {
+  background: rgba(219, 40, 19, 0.15);
+  border-color: var(--color-accent-red);
+  color: var(--color-accent-red);
+}
+
 .form-tags {
   margin-bottom: 12px;
 }

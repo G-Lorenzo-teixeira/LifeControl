@@ -10,17 +10,23 @@ import {
 } from './storage'
 import {
   getFileHandle,
+  getSavesFolderHandle,
   saveFileHandle,
+  saveSavesFolderHandle,
   clearFileHandle,
   pickExistingFile,
   pickOrCreateFile,
+  pickSavesFolder,
   readFromFile,
+  readFromSavesFolder,
   writeToFile,
+  writeToSavesFolder,
   requestPermission,
   isFileSystemAccessSupported
 } from './fileStorage'
 
 const STORAGE_MODE = { FILE: 'file', LOCAL: 'local' }
+const STORAGE_TYPE = { SAVES_FOLDER: 'saves', SINGLE_FILE: 'file' }
 
 export function useOrganizacaoStorage() {
   const [data, setData] = useState(null)
@@ -28,13 +34,19 @@ export function useOrganizacaoStorage() {
   const [error, setError] = useState(null)
   const [storageMode, setStorageMode] = useState(STORAGE_MODE.LOCAL)
   const [fileName, setFileName] = useState(null)
+  const [storageType, setStorageType] = useState(null)
   const handleRef = useRef(null)
+  const storageTypeRef = useRef(null)
   const saveTimeoutRef = useRef(null)
 
-  const saveToFile = useCallback(async (handle, payload) => {
+  const saveToStorage = useCallback(async (handle, payload, isSavesFolder) => {
     if (!handle) return
     try {
-      await writeToFile(handle, payload)
+      if (isSavesFolder) {
+        await writeToSavesFolder(handle, payload)
+      } else {
+        await writeToFile(handle, payload)
+      }
     } catch (e) {
       console.error('Erro ao salvar no arquivo:', e)
       setError('Não foi possível salvar no arquivo. Permissão pode ter expirado.')
@@ -45,12 +57,13 @@ export function useOrganizacaoStorage() {
     const toSave = { ...payload }
     if (toSave.metadata) toSave.metadata.updatedAt = new Date().toISOString()
     if (handleRef.current) {
-      saveToFile(handleRef.current, toSave)
+      const isSavesFolder = storageTypeRef.current === STORAGE_TYPE.SAVES_FOLDER
+      saveToStorage(handleRef.current, toSave, isSavesFolder)
       setStorageMode(STORAGE_MODE.FILE)
     }
     saveOrganizacao(toSave)
     if (!handleRef.current) setStorageMode(STORAGE_MODE.LOCAL)
-  }, [saveToFile])
+  }, [saveToStorage])
 
   const debouncedSave = useCallback((payload) => {
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current)
@@ -68,16 +81,18 @@ export function useOrganizacaoStorage() {
     })
   }, [debouncedSave])
 
-  const loadFromHandle = useCallback(async (handle) => {
+  const loadFromHandle = useCallback(async (handle, isSavesFolder = false) => {
     try {
-      const raw = await readFromFile(handle)
+      const raw = isSavesFolder ? await readFromSavesFolder(handle) : await readFromFile(handle)
       const parsed = parseOrganizacaoFromRaw(raw)
       if (parsed) {
         setData(parsed)
         saveOrganizacao(parsed)
         handleRef.current = handle
+        storageTypeRef.current = isSavesFolder ? STORAGE_TYPE.SAVES_FOLDER : STORAGE_TYPE.SINGLE_FILE
+        setStorageType(storageTypeRef.current)
         setStorageMode(STORAGE_MODE.FILE)
-        setFileName(handle.name)
+        setFileName(isSavesFolder ? `Saves/${handle.name || 'controlelifeqa-organizacao.json'}` : handle.name)
         return true
       }
     } catch (e) {
@@ -91,22 +106,32 @@ export function useOrganizacaoStorage() {
     setLoading(true)
     setError(null)
     try {
-      const handle = await getFileHandle()
-      if (handle && isFileSystemAccessSupported()) {
-        const permitted = await requestPermission(handle)
+      let ok = false
+      const savesFolder = await getSavesFolderHandle()
+      if (savesFolder && isFileSystemAccessSupported()) {
+        const permitted = await requestPermission(savesFolder)
         if (permitted) {
-          const ok = await loadFromHandle(handle)
-          if (ok) {
-            setLoading(false)
-            return
+          ok = await loadFromHandle(savesFolder, true)
+        }
+      }
+      if (!ok) {
+        const fileHandle = await getFileHandle()
+        if (fileHandle && isFileSystemAccessSupported()) {
+          const permitted = await requestPermission(fileHandle)
+          if (permitted) {
+            ok = await loadFromHandle(fileHandle, false)
           }
         }
+      }
+      if (!ok) {
         await clearFileHandle()
         handleRef.current = null
+        storageTypeRef.current = null
+        setStorageType(null)
+        setData(getOrganizacao())
+        setStorageMode(STORAGE_MODE.LOCAL)
+        setFileName(null)
       }
-      setData(getOrganizacao())
-      setStorageMode(STORAGE_MODE.LOCAL)
-      setFileName(null)
     } catch (e) {
       console.error('Erro ao inicializar storage:', e)
       setData(getOrganizacao())
@@ -122,6 +147,31 @@ export function useOrganizacaoStorage() {
     }
   }, [initStorage])
 
+  const chooseSavesFolder = useCallback(async () => {
+    if (!isFileSystemAccessSupported()) {
+      setError('Seu navegador não suporta salvamento em arquivo. Use Chrome ou Edge.')
+      return false
+    }
+    try {
+      const dirHandle = await pickSavesFolder()
+      if (!dirHandle) return false
+      const currentData = data || getOrganizacao()
+      await writeToSavesFolder(dirHandle, currentData)
+      await saveSavesFolderHandle(dirHandle)
+      handleRef.current = dirHandle
+      storageTypeRef.current = STORAGE_TYPE.SAVES_FOLDER
+      setStorageType(STORAGE_TYPE.SAVES_FOLDER)
+      setData(currentData)
+      setStorageMode(STORAGE_MODE.FILE)
+      setFileName('Saves/controlelifeqa-organizacao.json')
+      setError(null)
+      return true
+    } catch (e) {
+      setError(e?.message || 'Erro ao configurar pasta Saves.')
+      return false
+    }
+  }, [data])
+
   const chooseExistingFile = useCallback(async () => {
     if (!isFileSystemAccessSupported()) {
       setError('Seu navegador não suporta salvamento em arquivo. Use Chrome ou Edge.')
@@ -130,7 +180,7 @@ export function useOrganizacaoStorage() {
     try {
       const handle = await pickExistingFile()
       if (!handle) return false
-      const ok = await loadFromHandle(handle)
+      const ok = await loadFromHandle(handle, false)
       if (ok) {
         await saveFileHandle(handle)
         setError(null)
@@ -154,6 +204,8 @@ export function useOrganizacaoStorage() {
       await writeToFile(handle, currentData)
       await saveFileHandle(handle)
       handleRef.current = handle
+      storageTypeRef.current = STORAGE_TYPE.SINGLE_FILE
+      setStorageType(STORAGE_TYPE.SINGLE_FILE)
       setData(currentData)
       setStorageMode(STORAGE_MODE.FILE)
       setFileName(handle.name)
@@ -170,6 +222,8 @@ export function useOrganizacaoStorage() {
     saveOrganizacao(currentData)
     await clearFileHandle()
     handleRef.current = null
+    storageTypeRef.current = null
+    setStorageType(null)
     setStorageMode(STORAGE_MODE.LOCAL)
     setFileName(null)
     setData(currentData)
@@ -184,6 +238,7 @@ export function useOrganizacaoStorage() {
     storageMode,
     fileName,
     fileSupported: isFileSystemAccessSupported(),
+    chooseSavesFolder,
     chooseExistingFile,
     chooseNewFile,
     switchToLocalStorage,

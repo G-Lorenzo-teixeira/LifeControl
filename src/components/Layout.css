@@ -77,6 +77,14 @@
   line-height: 1.5;
 }
 
+.motivation-autor {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 0.7rem;
+  opacity: 0.9;
+}
+
 .main-content {
   flex: 1;
   padding: 32px;

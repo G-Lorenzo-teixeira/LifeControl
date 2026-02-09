@@ -62,7 +62,7 @@ export default function Dashboard() {
         <blockquote>
           "A preguiça é o maior inimigo do sucesso. Cada pequeno passo conta."
         </blockquote>
-        <p>Você está no caminho para se tornar referência e alcançar a CD Projekt Red. Foco! 🔥</p>
+        <p>Você está no caminho para se tornar referência e alcançar seus objetivos. Foco! 🔥</p>
       </section>
     </div>
   )

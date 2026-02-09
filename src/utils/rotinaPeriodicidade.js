@@ -1,9 +1,14 @@
-import { parseISO, startOfWeek, differenceInWeeks } from 'date-fns'
+import { parseISO, startOfWeek, differenceInWeeks, format } from 'date-fns'
 
 /**
- * Verifica se um item da rotina se aplica a uma determinada data
+ * Verifica se um item da rotina se aplica a uma determinada data.
+ * Rotinas só se aplicam do dia de cadastro em diante (não em datas retroativas).
  */
 export function itemRotinaAplicaAoDia(item, data) {
+  const dataStr = format(data, 'yyyy-MM-dd')
+  const dataInicio = item.dataInicio || (item.createdAt ? format(parseISO(item.createdAt), 'yyyy-MM-dd') : null)
+  if (dataInicio && dataStr < dataInicio) return false
+
   const periodicidade = item.periodicidade || 'semanal'
 
   // Migração: itens antigos sem periodicidade = semanal com diaSemana

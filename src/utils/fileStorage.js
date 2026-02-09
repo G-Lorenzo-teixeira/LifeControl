@@ -8,6 +8,9 @@ const DB_NAME = 'controlelifeqa_filestorage'
 const DB_VERSION = 1
 const STORE_NAME = 'handles'
 const HANDLE_KEY = 'organizacao'
+const SAVES_FOLDER_KEY = 'savesFolder'
+const PASTA_SAVES = 'Saves'
+const ARQUIVO_ORGANIZACAO = 'controlelifeqa-organizacao.json'
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -51,13 +54,37 @@ export async function clearFileHandle() {
     const tx = db.transaction(STORE_NAME, 'readwrite')
     const store = tx.objectStore(STORE_NAME)
     store.delete(HANDLE_KEY)
+    store.delete(SAVES_FOLDER_KEY)
     tx.oncomplete = () => { db.close(); resolve() }
     tx.onerror = () => reject(tx.error)
   })
 }
 
+export async function saveSavesFolderHandle(handle) {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite')
+    const store = tx.objectStore(STORE_NAME)
+    store.put(handle, SAVES_FOLDER_KEY)
+    store.delete(HANDLE_KEY)
+    tx.oncomplete = () => { db.close(); resolve() }
+    tx.onerror = () => reject(tx.error)
+  })
+}
+
+export async function getSavesFolderHandle() {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly')
+    const store = tx.objectStore(STORE_NAME)
+    const req = store.get(SAVES_FOLDER_KEY)
+    req.onsuccess = () => { db.close(); resolve(req.result || null) }
+    req.onerror = () => reject(req.error)
+  })
+}
+
 export function isFileSystemAccessSupported() {
-  return 'showOpenFilePicker' in window && 'showSaveFilePicker' in window
+  return 'showDirectoryPicker' in window && 'showOpenFilePicker' in window
 }
 
 /**
@@ -91,14 +118,61 @@ export async function pickExistingFile() {
 }
 
 /**
- * Abre seletor para criar novo arquivo ou escolher onde salvar
+ * Abre seletor para escolher pasta base; cria subpasta "Saves" dentro dela.
+ * Todos os arquivos (organização, metas) serão salvos em Saves/.
  */
-export async function pickOrCreateFile(suggestedName = 'controlelifeqa-organizacao.json') {
+export async function pickSavesFolder() {
+  if (!isFileSystemAccessSupported()) return null
+  try {
+    const parentHandle = await window.showDirectoryPicker({
+      mode: 'readwrite',
+      startIn: 'documents'
+    })
+    const savesHandle = await parentHandle.getDirectoryHandle(PASTA_SAVES, { create: true })
+    return savesHandle
+  } catch (e) {
+    if (e.name === 'AbortError') return null
+    throw e
+  }
+}
+
+/**
+ * Obtém ou cria o arquivo de organização dentro da pasta Saves
+ */
+export async function getOrganizacaoFileInFolder(dirHandle) {
+  if (!dirHandle) return null
+  return dirHandle.getFileHandle(ARQUIVO_ORGANIZACAO, { create: true })
+}
+
+/**
+ * Lê o arquivo de organização da pasta Saves
+ */
+export async function readFromSavesFolder(dirHandle) {
+  const fileHandle = await dirHandle.getFileHandle(ARQUIVO_ORGANIZACAO)
+  const file = await fileHandle.getFile()
+  return file.text()
+}
+
+/**
+ * Escreve no arquivo de organização dentro da pasta Saves
+ */
+export async function writeToSavesFolder(dirHandle, data) {
+  const fileHandle = await dirHandle.getFileHandle(ARQUIVO_ORGANIZACAO, { create: true })
+  const writable = await fileHandle.createWritable()
+  await writable.write(typeof data === 'string' ? data : JSON.stringify(data, null, 2))
+  await writable.close()
+}
+
+/**
+ * Abre seletor para criar novo arquivo (fallback - fora da pasta Saves)
+ */
+export async function pickOrCreateFile(suggestedName = ARQUIVO_ORGANIZACAO) {
   if (!isFileSystemAccessSupported()) return null
   try {
     const handle = await window.showSaveFilePicker({
       types: [{ description: 'JSON Organização', accept: { 'application/json': ['.json'] } }],
-      suggestedName
+      suggestedName,
+      startIn: 'documents'
     })
     return handle
   } catch (e) {

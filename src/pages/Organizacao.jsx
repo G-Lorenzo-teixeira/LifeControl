@@ -6,7 +6,13 @@ import { useOrganizacaoStorage } from '../utils/useOrganizacaoStorage'
 import { itemRotinaAplicaAoDia, PERIODICIDADE_OPCOES, descricaoPeriodicidade } from '../utils/rotinaPeriodicidade'
 import Calendario from '../components/Calendario'
 import ModalDia from '../components/ModalDia'
+import ModalAtividadeDetalhe from '../components/ModalAtividadeDetalhe'
+import PainelAtalhoCadastro from '../components/PainelAtalhoCadastro'
 import DataBrasil from '../components/DataBrasil'
+import DateInputCalendario from '../components/DateInputCalendario'
+import TimeInput24 from '../components/TimeInput24'
+import TimeRangeInput from '../components/TimeRangeInput'
+import ToggleSwitch from '../components/ToggleSwitch'
 import GerenciarTags from '../components/GerenciarTags'
 import './Organizacao.css'
 
@@ -22,6 +28,7 @@ export default function Organizacao() {
     storageMode,
     fileName,
     fileSupported,
+    chooseSavesFolder,
     chooseExistingFile,
     chooseNewFile,
     switchToLocalStorage,
@@ -29,46 +36,38 @@ export default function Organizacao() {
   } = useOrganizacaoStorage()
 
   const [activeTab, setActiveTab] = useState('calendario')
-  const [organizacaoSubTab, setOrganizacaoSubTab] = useState('metas')
   const [mesAtual, setMesAtual] = useState(new Date())
+  const [atividadeDetalhe, setAtividadeDetalhe] = useState(null)
   const [diaSelecionado, setDiaSelecionado] = useState(new Date())
   const [modalDiaAberto, setModalDiaAberto] = useState(null)
-  const [rotinaForm, setRotinaForm] = useState({
+  const [atalhoAberto, setAtalhoAberto] = useState(false)
+  const getFormInicial = (dia = new Date()) => ({
     titulo: '',
-    duracao: 60,
     descricao: '',
-    hora: '09:00',
+    data: format(dia, 'yyyy-MM-dd'),
+    diaInteiro: false,
+    horaInicio: '08:00',
+    horaFim: '08:30',
+    hora: '08:00',
+    tornarRecorrente: false,
     periodicidade: 'semanal',
-    diasSemana: [new Date().getDay()],
-    diaDoMes: new Date().getDate(),
-    mes: new Date().getMonth() + 1,
-    dataInicioAlternada: format(new Date(), 'yyyy-MM-dd'),
-    tagIds: []
+    diasSemana: [dia.getDay()],
+    diaDoMes: dia.getDate(),
+    mes: dia.getMonth() + 1,
+    dataInicioAlternada: format(dia, 'yyyy-MM-dd'),
+    tagIds: [],
+    prioridade: 'media'
   })
-  const [metaForm, setMetaForm] = useState({
-    titulo: '',
-    descricao: '',
-    hora: '09:00',
-    data: format(new Date(), 'yyyy-MM-dd'),
-    prioridade: 'media',
-    tagIds: []
-  })
+  const [form, setForm] = useState(getFormInicial())
+  const [filtroLista, setFiltroLista] = useState('todas')
 
-  // Ao selecionar um dia (ou abrir modal), atualiza o formulário
+  // Ao selecionar um dia (ou abrir modal), atualiza a data do formulário
   useEffect(() => {
     const dia = modalDiaAberto || diaSelecionado
-    setMetaForm(prev => ({ ...prev, data: format(dia, 'yyyy-MM-dd') }))
+    setForm(prev => ({ ...prev, data: format(dia, 'yyyy-MM-dd') }))
   }, [diaSelecionado, modalDiaAberto])
 
-  if (loading || !data) {
-    return (
-      <div className="organizacao organizacao-loading">
-        <p>Carregando organização…</p>
-      </div>
-    )
-  }
-
-  const { rotina, metas, tags } = data
+  const { rotina = [], metas = [], tags = [] } = data || {}
 
   // Contagem e eventos por dia
   const { contagemPorDia, eventosPorDia } = useMemo(() => {
@@ -80,7 +79,12 @@ export default function Organizacao() {
     dias.forEach(dia => {
       const dataStr = format(dia, 'yyyy-MM-dd')
       const metasDia = metas.filter(m => m.data === dataStr)
-      const rotinaDia = rotina.filter(r => itemRotinaAplicaAoDia(r, dia))
+      const rotinaDia = rotina.filter(r => {
+        if (!itemRotinaAplicaAoDia(r, dia)) return false
+        if (r.excluidaAPartirDe && dataStr >= r.excluidaAPartirDe) return false
+        if ((r.excluirEmDatas || []).includes(dataStr)) return false
+        return true
+      })
 
       contagem[dataStr] = {
         total: metasDia.length + rotinaDia.length,
@@ -91,20 +95,22 @@ export default function Organizacao() {
       metasDia.forEach(m => {
         const tit = m.titulo || ''
         const desc = m.descricao ? ' - ' + m.descricao : ''
-        const texto = (m.hora ? m.hora + ' ' : '') + tit + desc || tit
+        const horaStr = m.diaInteiro ? '' : (m.horaFim ? `${m.hora || m.horaInicio || ''} até ${m.horaFim}` : (m.hora || m.horaInicio || ''))
+        const texto = (horaStr ? horaStr + ' ' : '') + tit + desc || tit
         const tagCor = (m.tagIds || []).length > 0 && tags?.find(t => t.id === m.tagIds[0])
           ? tags.find(t => t.id === m.tagIds[0]).cor
           : COR_SEM_TAG
-        lista.push({ hora: m.hora || '', texto: texto || tit, recorrente: false, cor: tagCor || COR_SEM_TAG })
+        lista.push({ hora: m.hora || m.horaInicio || '', texto: texto || tit, recorrente: false, cor: tagCor || COR_SEM_TAG, tipo: 'meta', item: m })
       })
       rotinaDia.forEach(r => {
         const tit = r.titulo || r.materia || ''
         const desc = r.descricao ? ' - ' + r.descricao : ''
-        const texto = (r.hora ? r.hora + ' ' : '') + tit + desc || tit
+        const horaStr = r.diaInteiro ? '' : (r.horaFim ? `${r.hora || r.horaInicio || ''} até ${r.horaFim}` : (r.hora || r.horaInicio || ''))
+        const texto = (horaStr ? horaStr + ' ' : '') + tit + desc || tit
         const tagCor = (r.tagIds || []).length > 0 && tags?.find(t => t.id === r.tagIds[0])
           ? tags.find(t => t.id === r.tagIds[0]).cor
           : COR_SEM_TAG
-        lista.push({ hora: r.hora || '', texto: texto || tit, recorrente: true, cor: tagCor || COR_SEM_TAG })
+        lista.push({ hora: r.hora || r.horaInicio || '', texto: texto || tit, recorrente: true, cor: tagCor || COR_SEM_TAG, tipo: 'rotina', item: r })
       })
       lista.sort((a, b) => (a.hora || '99:99').localeCompare(b.hora || '99:99'))
       eventos[dataStr] = lista
@@ -117,61 +123,88 @@ export default function Organizacao() {
   }
 
   const handleCliqueDia = (dia) => {
+    if (diaSelecionado && format(dia, 'yyyy-MM-dd') === format(diaSelecionado, 'yyyy-MM-dd')) {
+      setAtalhoAberto(true)
+      setForm(getFormInicial(dia))
+    } else {
+      setDiaSelecionado(dia)
+    }
+  }
+
+  const handleDuploCliqueDia = (dia) => {
     setDiaSelecionado(dia)
-    setModalDiaAberto(dia)
+    setAtalhoAberto(true)
+    setForm(getFormInicial(dia))
   }
 
-  const handleAdicionarTarefaDoModal = () => {
-    setModalDiaAberto(null)
-    setActiveTab('organizacao')
-    setOrganizacaoSubTab('metas')
-    setMetaForm(prev => ({ ...prev, data: format(diaSelecionado, 'yyyy-MM-dd') }))
+  const handleCliqueEvento = (ev) => {
+    if (ev.item) setAtividadeDetalhe(ev)
   }
 
-  const handleAdicionarRotinaDoModal = () => {
+  const handleAdicionarDoModal = (tornarRecorrente = false) => {
     setModalDiaAberto(null)
     setActiveTab('organizacao')
-    setOrganizacaoSubTab('rotina')
-    const dia = diaSelecionado.getDay()
-    setRotinaForm(prev => ({
-      ...prev,
-      diasSemana: [dia],
+    setForm(prev => ({
+      ...getFormInicial(diaSelecionado),
+      tornarRecorrente,
+      diasSemana: [diaSelecionado.getDay()],
       diaDoMes: diaSelecionado.getDate(),
       mes: diaSelecionado.getMonth() + 1,
       dataInicioAlternada: format(diaSelecionado, 'yyyy-MM-dd')
     }))
   }
 
-  const handleAddRotina = (e) => {
-    e.preventDefault()
-    if (!rotinaForm.titulo.trim()) return
+  const minutosEntre = (inicio, fim) => {
+    const [h1, m1] = (inicio || '00:00').split(':').map(Number)
+    const [h2, m2] = (fim || '00:00').split(':').map(Number)
+    return Math.max(0, (h2 * 60 + m2) - (h1 * 60 + m1))
+  }
+
+  const handleSalvarAtividade = (formData, tornarRecorrente) => {
+    if (tornarRecorrente) {
+      handleAddRotina(formData)
+    } else {
+      handleAddMeta(formData)
+    }
+  }
+
+  const handleAddRotina = (formData) => {
+    if (!formData.titulo?.trim()) return
 
     const now = new Date().toISOString()
+    const hoje = format(new Date(), 'yyyy-MM-dd')
+    const duracao = formData.diaInteiro ? 0 : minutosEntre(formData.horaInicio || formData.hora, formData.horaFim) || 60
+    const hora = formData.diaInteiro ? '' : (formData.horaInicio || formData.hora || '')
+    const horaFim = formData.diaInteiro ? '' : (formData.horaFim || '')
+
     const base = {
       id: uuid(),
-      titulo: rotinaForm.titulo.trim(),
-      duracao: rotinaForm.duracao,
-      descricao: rotinaForm.descricao || '',
-      hora: rotinaForm.hora || '',
-      periodicidade: rotinaForm.periodicidade,
-      tagIds: rotinaForm.tagIds || [],
+      titulo: formData.titulo.trim(),
+      duracao: duracao || 60,
+      descricao: formData.descricao || '',
+      hora,
+      horaFim: duracao ? horaFim : '',
+      diaInteiro: formData.diaInteiro || false,
+      periodicidade: formData.periodicidade || 'semanal',
+      tagIds: formData.tagIds || [],
+      dataInicio: formData.data || hoje,
       createdAt: now,
       updatedAt: now
     }
 
     const extra = {}
-    if (rotinaForm.periodicidade === 'semanal') {
-      extra.diasSemana = rotinaForm.diasSemana || []
+    if (base.periodicidade === 'semanal') {
+      extra.diasSemana = formData.diasSemana || []
       if (extra.diasSemana.length === 0) extra.diasSemana = [new Date().getDay()]
     }
-    if (rotinaForm.periodicidade === 'mensal') extra.diaDoMes = rotinaForm.diaDoMes ?? 1
-    if (rotinaForm.periodicidade === 'anual') {
-      extra.mes = rotinaForm.mes ?? 1
-      extra.diaDoMes = rotinaForm.diaDoMes ?? 1
+    if (base.periodicidade === 'mensal') extra.diaDoMes = formData.diaDoMes ?? 1
+    if (base.periodicidade === 'anual') {
+      extra.mes = formData.mes ?? 1
+      extra.diaDoMes = formData.diaDoMes ?? 1
     }
-    if (rotinaForm.periodicidade === 'alternada') {
-      extra.diaSemana = rotinaForm.diasSemana?.[0] ?? new Date().getDay()
-      extra.dataInicioAlternada = rotinaForm.dataInicioAlternada || format(new Date(), 'yyyy-MM-dd')
+    if (base.periodicidade === 'alternada') {
+      extra.diaSemana = formData.diasSemana?.[0] ?? new Date().getDay()
+      extra.dataInicioAlternada = formData.dataInicioAlternada || format(new Date(), 'yyyy-MM-dd')
     }
 
     const novoItem = { ...base, ...extra }
@@ -181,34 +214,26 @@ export default function Organizacao() {
       rotina: [...prev.rotina, novoItem]
     }))
 
-    setRotinaForm({
-      titulo: '',
-      duracao: 60,
-      descricao: '',
-      hora: '09:00',
-      periodicidade: 'semanal',
-      diasSemana: [new Date().getDay()],
-      diaDoMes: new Date().getDate(),
-      mes: new Date().getMonth() + 1,
-      dataInicioAlternada: format(new Date(), 'yyyy-MM-dd'),
-      tagIds: []
-    })
+    setForm(getFormInicial())
   }
 
-  const handleAddMeta = (e) => {
-    e.preventDefault()
-    if (!metaForm.titulo.trim()) return
+  const handleAddMeta = (formData) => {
+    if (!formData.titulo?.trim()) return
 
+    const hora = formData.diaInteiro ? '' : (formData.horaInicio || formData.hora || '')
     const now = new Date().toISOString()
     const novaMeta = {
       id: uuid(),
-      titulo: metaForm.titulo.trim(),
-      descricao: metaForm.descricao || '',
-      hora: metaForm.hora || '',
-      data: metaForm.data,
-      prioridade: metaForm.prioridade,
+      titulo: formData.titulo.trim(),
+      descricao: formData.descricao || '',
+      hora,
+      horaInicio: formData.horaInicio,
+      horaFim: formData.horaFim,
+      diaInteiro: formData.diaInteiro || false,
+      data: formData.data,
+      prioridade: formData.prioridade || 'media',
       concluida: false,
-      tagIds: metaForm.tagIds || [],
+      tagIds: formData.tagIds || [],
       createdAt: now,
       updatedAt: now
     }
@@ -218,14 +243,7 @@ export default function Organizacao() {
       metas: [...prev.metas, novaMeta]
     }))
 
-    setMetaForm(prev => ({
-      titulo: '',
-      descricao: '',
-      hora: '09:00',
-      data: format(new Date(), 'yyyy-MM-dd'),
-      prioridade: 'media',
-      tagIds: []
-    }))
+    setForm(getFormInicial())
   }
 
   const marcarComoFeita = (id) => {
@@ -241,10 +259,29 @@ export default function Organizacao() {
     }
   }
 
-  const handleExcluirRotina = (id) => {
-    if (confirm('Excluir este item da rotina?')) {
-      setData(prev => ({ ...prev, rotina: prev.rotina.filter(r => r.id !== id) }))
-    }
+  const handleExcluirRotina = (id, confirmar = true) => {
+    if (confirmar && !window.confirm('Tem certeza que deseja excluir esta rotina?')) return
+    setData(prev => ({ ...prev, rotina: prev.rotina.filter(r => r.id !== id) }))
+  }
+
+  const handleExcluirRotinaAPartirDe = (id, dataPartir) => {
+    setData(prev => ({
+      ...prev,
+      rotina: prev.rotina.map(r =>
+        r.id === id ? { ...r, excluidaAPartirDe: dataPartir } : r
+      )
+    }))
+  }
+
+  const handleExcluirRotinaEventoEspecifico = (id, dataStr) => {
+    setData(prev => ({
+      ...prev,
+      rotina: prev.rotina.map(r => {
+        if (r.id !== id) return r
+        const datas = [...(r.excluirEmDatas || []), dataStr].sort()
+        return { ...r, excluirEmDatas: datas }
+      })
+    }))
   }
 
   const salvarTag = (id, nome, ehNova, cor = COR_SEM_TAG) => {
@@ -273,20 +310,12 @@ export default function Organizacao() {
     }))
   }
 
-  const toggleTagNoForm = (formCampo, tagId) => {
-    if (formCampo === 'meta') {
-      setMetaForm(prev => {
-        const ids = prev.tagIds || []
-        const novo = ids.includes(tagId) ? ids.filter(id => id !== tagId) : [...ids, tagId]
-        return { ...prev, tagIds: novo }
-      })
-    } else {
-      setRotinaForm(prev => {
-        const ids = prev.tagIds || []
-        const novo = ids.includes(tagId) ? ids.filter(id => id !== tagId) : [...ids, tagId]
-        return { ...prev, tagIds: novo }
-      })
-    }
+  const toggleTagNoForm = (tagId) => {
+    setForm(prev => {
+      const ids = prev.tagIds || []
+      const novo = ids.includes(tagId) ? ids.filter(id => id !== tagId) : [...ids, tagId]
+      return { ...prev, tagIds: novo }
+    })
   }
 
   const dataSelecionadaStr = format(diaSelecionado, 'yyyy-MM-dd')
@@ -308,9 +337,6 @@ export default function Organizacao() {
   const totalPlanejado = metasDoMes.length
   const totalConcluido = metasDoMes.filter(m => m.concluida).length
 
-  // Filtro da lista (todas, concluídas, pendentes, ou por tag)
-  const [filtroLista, setFiltroLista] = useState('todas')
-
   const metasFiltradas = useMemo(() => {
     if (filtroLista === 'todas') return metasDoMes
     if (filtroLista === 'concluidas') return metasDoMes.filter(m => m.concluida)
@@ -323,8 +349,14 @@ export default function Organizacao() {
     setActiveTab('organizacao')
   }
 
+  const isLoading = loading || !data
+
   return (
-    <div className="organizacao">
+    <div className={`organizacao ${isLoading ? 'organizacao-loading' : ''}`}>
+      {isLoading ? (
+        <p>Carregando organização…</p>
+      ) : (
+        <>
       <header className="page-header">
         <h1>📋 Organização do Dia</h1>
         <p className="subtitle">Calendário, tarefas e metas para focar no que importa</p>
@@ -358,7 +390,10 @@ export default function Organizacao() {
                 </>
               ) : (
                 <>
-                  <button type="button" className="btn-storage" onClick={chooseExistingFile} title="Abrir arquivo existente">
+                  <button type="button" className="btn-storage" onClick={chooseSavesFolder} title="Usar pasta Saves (padrão para metas e organização)">
+                    Usar pasta Saves
+                  </button>
+                  <button type="button" className="btn-storage secundario" onClick={chooseExistingFile} title="Abrir arquivo existente">
                     Abrir arquivo
                   </button>
                   <button type="button" className="btn-storage secundario" onClick={chooseNewFile} title="Criar novo arquivo">
@@ -415,7 +450,9 @@ export default function Organizacao() {
             mesAtual={mesAtual}
             onMudarMes={handleMudarMes}
             diaSelecionado={diaSelecionado}
-            onSelecionarDia={handleCliqueDia}
+            onCliqueDia={handleCliqueDia}
+            onDuploCliqueDia={handleDuploCliqueDia}
+            onCliqueEvento={handleCliqueEvento}
             contagemPorDia={contagemPorDia}
             eventosPorDia={eventosPorDia}
           />
@@ -498,17 +535,6 @@ export default function Organizacao() {
       {activeTab === 'organizacao' && (
         <section className="section-organizacao">
           <div className="organizacao-preview">
-            <h3>Preview do mês</h3>
-            <div className="calendario-preview">
-              <Calendario
-                mesAtual={mesAtual}
-                onMudarMes={handleMudarMes}
-                diaSelecionado={diaSelecionado}
-                onSelecionarDia={handleCliqueDia}
-                contagemPorDia={contagemPorDia}
-            eventosPorDia={eventosPorDia}
-              />
-            </div>
             <div className="today-summary">
               <div className="summary-card">
                 <h4>Tarefas do dia selecionado</h4>
@@ -521,82 +547,141 @@ export default function Organizacao() {
             </div>
           </div>
 
-          <div className="organizacao-subtabs">
-            <button
-              className={`subtab ${organizacaoSubTab === 'metas' ? 'active' : ''}`}
-              onClick={() => setOrganizacaoSubTab('metas')}
-            >
-              🎯 Tarefas
-            </button>
-            <button
-              className={`subtab ${organizacaoSubTab === 'rotina' ? 'active' : ''}`}
-              onClick={() => setOrganizacaoSubTab('rotina')}
-            >
-              🔄 Rotina
-            </button>
-          </div>
-
-          {organizacaoSubTab === 'metas' && (
-        <section className="section-metas">
-          <form onSubmit={handleAddMeta} className="form-card">
-            <h3>Nova Tarefa para {format(diaSelecionado, "dd/MM/yyyy", { locale: ptBR })}</h3>
-            <input
-              type="text"
-              placeholder="O que você precisa fazer?"
-              value={metaForm.titulo}
-              onChange={e => setMetaForm(prev => ({ ...prev, titulo: e.target.value }))}
-              required
-            />
-            <input
-              type="text"
-              placeholder="Detalhes (opcional)"
-              value={metaForm.descricao}
-              onChange={e => setMetaForm(prev => ({ ...prev, descricao: e.target.value }))}
-            />
-            <div className="form-row-inline">
-              <div className="form-group">
-                <label className="form-label">Horário</label>
-                <input
-                  type="time"
-                  value={metaForm.hora || '09:00'}
-                  onChange={e => setMetaForm(prev => ({ ...prev, hora: e.target.value }))}
+          <section className="section-organizacao-unificada">
+            <form onSubmit={(e) => { e.preventDefault(); handleSalvarAtividade(form, form.tornarRecorrente) }} className="form-card form-unificado">
+              <h3>Nova tarefa ou rotina</h3>
+              <input
+                type="text"
+                placeholder="O que você precisa fazer?"
+                value={form.titulo}
+                onChange={e => setForm(prev => ({ ...prev, titulo: e.target.value }))}
+                required
+              />
+              <input
+                type="text"
+                placeholder="Detalhes (opcional)"
+                value={form.descricao}
+                onChange={e => setForm(prev => ({ ...prev, descricao: e.target.value }))}
+              />
+              <div className="form-row-inline form-datetime-row">
+                <div className="form-group">
+                  <label>📅 Data</label>
+                  <DateInputCalendario value={form.data} onChange={v => setForm(prev => ({ ...prev, data: v }))} />
+                </div>
+                {!form.diaInteiro && (
+                  <div className="form-group">
+                    <label>🕐 Horário</label>
+                    <TimeRangeInput
+                      horaInicio={form.horaInicio || form.hora || '08:00'}
+                      horaFim={form.horaFim || '08:30'}
+                      onChange={({ horaInicio: hi, horaFim: hf }) => setForm(prev => ({ ...prev, horaInicio: hi, horaFim: hf, hora: hi }))}
+                    />
+                  </div>
+                )}
+              </div>
+              <div className="form-row-inline form-toggles-row">
+                <ToggleSwitch
+                  checked={form.tornarRecorrente || false}
+                  onChange={v => setForm(prev => ({ ...prev, tornarRecorrente: v }))}
+                  label="Tornar recorrente"
+                />
+                <ToggleSwitch
+                  checked={form.diaInteiro || false}
+                  onChange={v => setForm(prev => ({ ...prev, diaInteiro: v }))}
+                  label="Dia inteiro"
                 />
               </div>
-            </div>
-            <div className="form-group">
-              <label className="form-label">Tags (opcional, Ctrl+clique para várias)</label>
-              <select
-                multiple
-                value={metaForm.tagIds || []}
-                onChange={e => {
-                  const selecionados = Array.from(e.target.selectedOptions, opt => opt.value)
-                  setMetaForm(prev => ({ ...prev, tagIds: selecionados }))
-                }}
-                className="select-multiplo"
-              >
-                {(tags || []).map(tag => (
-                  <option key={tag.id} value={tag.id}>{tag.nome}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-row-inline form-data-prioridade">
-              <div className="form-group-data">
-                <span className="form-label">Data (dia/mês/ano):</span>
-                <DataBrasil value={metaForm.data} onChange={v => setMetaForm(prev => ({ ...prev, data: v }))} />
+              {form.tornarRecorrente && (
+                <>
+                  <div className="form-group">
+                    <label>Periodicidade</label>
+                    <select value={form.periodicidade || 'semanal'} onChange={e => setForm(prev => ({ ...prev, periodicidade: e.target.value }))}>
+                      {PERIODICIDADE_OPCOES.map(op => <option key={op.value} value={op.value}>{op.label}</option>)}
+                    </select>
+                  </div>
+                  {form.periodicidade === 'semanal' && (
+                    <div className="form-group">
+                      <label>Dias da semana</label>
+                      <div className="dias-semana-checkboxes">
+                        {DIAS_SEMANA.map((nome, i) => (
+                          <label key={i} className="dia-checkbox">
+                            <input
+                              type="checkbox"
+                              checked={(form.diasSemana || []).includes(i)}
+                              onChange={e => {
+                                const atual = form.diasSemana || []
+                                const novo = e.target.checked
+                                  ? [...atual, i].sort((a, b) => a - b)
+                                  : atual.filter(d => d !== i)
+                                setForm(prev => ({ ...prev, diasSemana: novo }))
+                              }}
+                            />
+                            <span>{nome}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {form.periodicidade === 'mensal' && (
+                    <div className="form-group">
+                      <label>Dia do mês</label>
+                      <select value={form.diaDoMes ?? 1} onChange={e => setForm(prev => ({ ...prev, diaDoMes: parseInt(e.target.value) }))}>
+                        {Array.from({ length: 31 }, (_, i) => i + 1).map(d => <option key={d} value={d}>{d}</option>)}
+                      </select>
+                    </div>
+                  )}
+                  {form.periodicidade === 'anual' && (
+                    <div className="form-row-inline">
+                      <div className="form-group">
+                        <label>Dia</label>
+                        <select value={form.diaDoMes ?? 1} onChange={e => setForm(prev => ({ ...prev, diaDoMes: parseInt(e.target.value) }))}>
+                          {Array.from({ length: 31 }, (_, i) => i + 1).map(d => <option key={d} value={d}>{d}</option>)}
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label>Mês</label>
+                        <select value={form.mes ?? 1} onChange={e => setForm(prev => ({ ...prev, mes: parseInt(e.target.value) }))}>
+                          {MESES.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  )}
+                  {form.periodicidade === 'alternada' && (
+                    <div className="form-row-inline">
+                      <div className="form-group">
+                        <label>Dia da semana</label>
+                        <select value={form.diasSemana?.[0] ?? 0} onChange={e => setForm(prev => ({ ...prev, diasSemana: [parseInt(e.target.value)] }))}>
+                          {DIAS_SEMANA.map((d, i) => <option key={i} value={i}>{d}</option>)}
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label>Início do ciclo</label>
+                        <input type="date" value={form.dataInicioAlternada || ''} onChange={e => setForm(prev => ({ ...prev, dataInicioAlternada: e.target.value }))} />
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+              {!form.tornarRecorrente && (
+                <div className="form-group">
+                  <label>Prioridade</label>
+                  <select value={form.prioridade || 'media'} onChange={e => setForm(prev => ({ ...prev, prioridade: e.target.value }))}>
+                    <option value="baixa">Baixa</option>
+                    <option value="media">Média</option>
+                    <option value="alta">Alta</option>
+                  </select>
+                </div>
+              )}
+              <div className="form-group">
+                <label>Tags (opcional)</label>
+                <select multiple value={form.tagIds || []} onChange={e => setForm(prev => ({ ...prev, tagIds: Array.from(e.target.selectedOptions, opt => opt.value) }))} className="select-multiplo">
+                  {(tags || []).map(tag => <option key={tag.id} value={tag.id}>{tag.nome}</option>)}
+                </select>
               </div>
-              <select
-                value={metaForm.prioridade}
-                onChange={e => setMetaForm(prev => ({ ...prev, prioridade: e.target.value }))}
-              >
-                <option value="baixa">Baixa</option>
-                <option value="media">Média</option>
-                <option value="alta">Alta</option>
-              </select>
               <button type="submit" className="btn-primary">Adicionar</button>
-            </div>
-          </form>
+            </form>
 
-          <div className="metas-list">
+            <div className="metas-list">
             <h3>Tarefas de {format(diaSelecionado, "EEEE, dd/MM", { locale: ptBR })}</h3>
             {tarefasDoDia.length === 0 ? (
               <p className="empty-state">
@@ -638,164 +723,8 @@ export default function Organizacao() {
               </ul>
             )}
           </div>
-        </section>
-      )}
 
-          {organizacaoSubTab === 'rotina' && (
-        <section className="section-rotina">
-          <form onSubmit={handleAddRotina} className="form-card">
-            <h3>Item da rotina (fluxo de repetição)</h3>
-            <input
-              type="text"
-              placeholder="O que fazer? (ex: Revisar inglês, Exercício)"
-              value={rotinaForm.titulo}
-              onChange={e => setRotinaForm(prev => ({ ...prev, titulo: e.target.value }))}
-              required
-            />
-            <input
-              type="text"
-              placeholder="Detalhes (opcional)"
-              value={rotinaForm.descricao}
-              onChange={e => setRotinaForm(prev => ({ ...prev, descricao: e.target.value }))}
-            />
-            <div className="form-group">
-              <label className="form-label">Horário</label>
-              <input
-                type="time"
-                value={rotinaForm.hora || '09:00'}
-                onChange={e => setRotinaForm(prev => ({ ...prev, hora: e.target.value }))}
-              />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Periodicidade</label>
-              <select
-                value={rotinaForm.periodicidade}
-                onChange={e => setRotinaForm(prev => ({ ...prev, periodicidade: e.target.value }))}
-              >
-                {PERIODICIDADE_OPCOES.map(op => (
-                  <option key={op.value} value={op.value}>{op.label}</option>
-                ))}
-              </select>
-            </div>
-
-            {rotinaForm.periodicidade === 'semanal' && (
-              <div className="form-group">
-                <label className="form-label">Dias da semana (Ctrl+clique para vários)</label>
-                <select
-                  multiple
-                  value={(rotinaForm.diasSemana || []).map(String)}
-                  onChange={e => {
-                    const selecionados = Array.from(e.target.selectedOptions, opt => parseInt(opt.value))
-                    setRotinaForm(prev => ({ ...prev, diasSemana: selecionados.sort((a, b) => a - b) }))
-                  }}
-                  className="select-multiplo"
-                >
-                  {DIAS_SEMANA.map((dia, i) => (
-                    <option key={i} value={i}>{dia}</option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {rotinaForm.periodicidade === 'mensal' && (
-              <div className="form-group">
-                <label className="form-label">Dia do mês (1-31)</label>
-                <select
-                  value={rotinaForm.diaDoMes}
-                  onChange={e => setRotinaForm(prev => ({ ...prev, diaDoMes: parseInt(e.target.value) }))}
-                >
-                  {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
-                    <option key={d} value={d}>{d}</option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {rotinaForm.periodicidade === 'anual' && (
-              <div className="form-row-inline">
-                <div className="form-group">
-                  <label className="form-label">Dia</label>
-                  <select
-                    value={rotinaForm.diaDoMes}
-                    onChange={e => setRotinaForm(prev => ({ ...prev, diaDoMes: parseInt(e.target.value) }))}
-                  >
-                    {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
-                      <option key={d} value={d}>{d}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Mês</label>
-                  <select
-                    value={rotinaForm.mes}
-                    onChange={e => setRotinaForm(prev => ({ ...prev, mes: parseInt(e.target.value) }))}
-                  >
-                    {MESES.map((m, i) => (
-                      <option key={i} value={i + 1}>{m}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            )}
-
-            {rotinaForm.periodicidade === 'alternada' && (
-              <div className="form-row-inline">
-                <div className="form-group">
-                  <label className="form-label">Dia da semana</label>
-                  <select
-                    value={rotinaForm.diasSemana?.[0] ?? 0}
-                    onChange={e => setRotinaForm(prev => ({
-                      ...prev,
-                      diasSemana: [parseInt(e.target.value)]
-                    }))}
-                  >
-                    {DIAS_SEMANA.map((dia, i) => (
-                      <option key={i} value={i}>{dia}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Data início do ciclo</label>
-                  <input
-                    type="date"
-                    value={rotinaForm.dataInicioAlternada}
-                    onChange={e => setRotinaForm(prev => ({ ...prev, dataInicioAlternada: e.target.value }))}
-                  />
-                </div>
-              </div>
-            )}
-
-            <div className="form-group">
-              <label className="form-label">Tags (opcional, Ctrl+clique para várias)</label>
-              <select
-                multiple
-                value={rotinaForm.tagIds || []}
-                onChange={e => {
-                  const selecionados = Array.from(e.target.selectedOptions, opt => opt.value)
-                  setRotinaForm(prev => ({ ...prev, tagIds: selecionados }))
-                }}
-                className="select-multiplo"
-              >
-                {(tags || []).map(tag => (
-                  <option key={tag.id} value={tag.id}>{tag.nome}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-row-inline">
-              <select
-                value={rotinaForm.duracao}
-                onChange={e => setRotinaForm(prev => ({ ...prev, duracao: parseInt(e.target.value) }))}
-              >
-                <option value={30}>30 min</option>
-                <option value={60}>1 hora</option>
-                <option value={90}>1h30</option>
-                <option value={120}>2 horas</option>
-              </select>
-              <button type="submit" className="btn-primary">Adicionar</button>
-            </div>
-          </form>
-
-          <div className="rotina-lista">
+            <div className="rotina-lista">
             <h3>Itens da rotina</h3>
             {rotina.length === 0 ? (
               <p className="empty-state">Nenhum item na rotina. Adicione acima!</p>
@@ -821,9 +750,8 @@ export default function Organizacao() {
                 ))}
               </ul>
             )}
-          </div>
-        </section>
-          )}
+            </div>
+          </section>
         </section>
       )}
 
@@ -837,6 +765,21 @@ export default function Organizacao() {
         </section>
       )}
 
+      {atalhoAberto && diaSelecionado && (
+        <PainelAtalhoCadastro
+          dia={diaSelecionado}
+          form={form}
+          setForm={setForm}
+          onSalvar={handleSalvarAtividade}
+          onDescartar={() => setAtalhoAberto(false)}
+          onExpandir={() => {
+            setAtalhoAberto(false)
+            setActiveTab('organizacao')
+            setForm(prev => ({ ...getFormInicial(diaSelecionado), ...prev, data: format(diaSelecionado, 'yyyy-MM-dd') }))
+          }}
+          tags={tags || []}
+        />
+      )}
       {modalDiaAberto && (
         <ModalDia
           dia={modalDiaAberto}
@@ -844,12 +787,38 @@ export default function Organizacao() {
           rotinaDoDia={rotinaDoModal}
           tags={tags || []}
           onFechar={() => setModalDiaAberto(null)}
-          onAdicionarTarefa={handleAdicionarTarefaDoModal}
-          onAdicionarRotina={handleAdicionarRotinaDoModal}
+          onAdicionarTarefa={() => handleAdicionarDoModal(false)}
+          onAdicionarRotina={() => handleAdicionarDoModal(true)}
           onMarcarFeita={marcarComoFeita}
           onExcluirMeta={handleExcluirMeta}
           onExcluirRotina={handleExcluirRotina}
+          onAbrirDetalheRotina={(atividade) => {
+            setModalDiaAberto(null)
+            setAtividadeDetalhe(atividade)
+          }}
         />
+      )}
+      {atividadeDetalhe && (
+        <ModalAtividadeDetalhe
+          atividade={atividadeDetalhe}
+          tags={tags || []}
+          onFechar={() => setAtividadeDetalhe(null)}
+          onMarcarFeita={(id) => { marcarComoFeita(id); setAtividadeDetalhe(null) }}
+          onExcluir={(payload) => {
+            if (payload.tipo === 'meta') {
+              handleExcluirMeta(payload.id)
+            } else if (payload.tipo === 'rotina') {
+              if (payload.opcao === 'rotina') {
+                handleExcluirRotinaAPartirDe(payload.id, payload.dataDia)
+              } else {
+                handleExcluirRotinaEventoEspecifico(payload.id, payload.dataDia)
+              }
+            }
+            setAtividadeDetalhe(null)
+          }}
+        />
+      )}
+        </>
       )}
     </div>
   )

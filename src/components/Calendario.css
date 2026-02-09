@@ -127,6 +127,17 @@
   padding: 4px 6px;
   border: 1px dashed;
   border-radius: 4px;
+  cursor: pointer;
+}
+
+.dia-evento.concluida {
+  opacity: 0.5;
+  filter: saturate(0.6);
+}
+
+.dia-evento.concluida .ev-texto,
+.dia-evento.concluida .ev-recorrente {
+  color: var(--color-text-muted);
 }
 
 .ev-recorrente {

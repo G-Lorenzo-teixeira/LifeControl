@@ -13,6 +13,7 @@ export default function ModalDia({
   onMarcarFeita,
   onExcluirMeta,
   onExcluirRotina,
+  onAbrirDetalheRotina,
 }) {
   const ehHoje = dia && isToday(dia)
   const vazio = metasDoDia.length === 0 && rotinaDoDia.length === 0
@@ -98,7 +99,13 @@ export default function ModalDia({
                             </div>
                           )}
                         </div>
-                        <button type="button" className="btn-excluir" onClick={() => onExcluirRotina(item.id)}>×</button>
+                        <button
+                          type="button"
+                          className="btn-excluir"
+                          onClick={() => (onAbrirDetalheRotina ? onAbrirDetalheRotina({ tipo: 'rotina', item, dataDia: dia ? format(dia, 'yyyy-MM-dd') : null }) : onExcluirRotina(item.id))}
+                        >
+                          ×
+                        </button>
                       </li>
                     ))}
                   </ul>
